@@ -31,13 +31,13 @@ jobs:
           vuln-type: 'os,library'
           format: 'table'
 
-      - name: Install Semgrep
-        run: |
-          sudo pip install semgrep
-
       - name: Run Semgrep SAST
         run: |
-          semgrep --config p/security-audit --error --json --output semgrep-results.json .
+          docker run --rm -v "${{ github.workspace }}:/src" \
+            semgrep/semgrep semgrep scan \
+            --config p/security-audit \
+            --error \
+            --json --output /src/semgrep-results.json /src
 
       - name: Upload Semgrep report
         if: always()
